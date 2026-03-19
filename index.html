@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR-TRAVEL</title>
+    <!-- Библиотека для генерации QR-кода -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .photo-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+
+        .photo {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            border: 4px solid white;
+            transition: transform 0.3s ease;
+        }
+
+        .photo:hover {
+            transform: scale(1.02);
+        }
+
+        .qr-section {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .qr-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .qr-hint {
+            color: #555;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .caption {
+            text-align: center;
+            margin-top: 15px;
+            color: #333;
+            font-weight: 300;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            .photo:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="photo-container">
+            <!-- ЗАМЕНИТЕ "my-photo.jpg" на путь к вашему изображению -->
+            <img class="photo"
+                 src="vr.jpg"
+                 alt="Моё фото"
+                 onerror="this.src='https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'">
+        </div>
+
+        <div class="qr-section">
+            <div class="qr-title">📱 QR-код страницы</div>
+            <div id="qrContainer" class="qr-container"></div>
+            <div class="qr-hint">Отсканируйте, чтобы открыть сайт на телефоне</div>
+        </div>
+
+        <!-- Необязательная подпись под фото (можно удалить) -->
+        <div class="caption">Проект в разработке...</div>
+    </div>
+
+    <script>
+        // Функция для рисования QR-кода
+        function generateQRCode(text) {
+            const container = document.getElementById('qrContainer');
+            container.innerHTML = '';
+
+            if (!text) {
+                container.innerHTML = '<p style="color: #666;">URL не указан</p>';
+                return;
+            }
+
+            try {
+                const qr = qrcode(0, 'H'); // уровень коррекции High
+                qr.addData(text);
+                qr.make();
+
+                const cellSize = 8; // размер модуля в пикселях
+                const size = qr.getModuleCount() * cellSize;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                for (let row = 0; row < qr.getModuleCount(); row++) {
+                    for (let col = 0; col < qr.getModuleCount(); col++) {
+                        ctx.fillStyle = qr.isDark(row, col) ? '#000000' : '#ffffff';
+                        ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+                    }
+                }
+
+                container.appendChild(canvas);
+            } catch (error) {
+                container.innerHTML = '<p style="color: #666;">Ошибка генерации QR-кода</p>';
+                console.error(error);
+            }
+        }
+
+        // Определяем URL для QR-кода
+        let siteUrl = window.location.href;
+
+        // Если страница открыта локально (file://), можно подставить свой URL
+        if (siteUrl.startsWith('file://')) {
+            // ЗАМЕНИТЕ на реальный адрес, где будет опубликован сайт
+            siteUrl = 'https://example.com'; // например, 'https://мой-сайт.рф'
+        }
+
+        generateQRCode(siteUrl);
+    </script>
+</body>
+</html>
